@@ -1,0 +1,13 @@
+.vs/
+.vscode/
+assets/
+build/
+bin/
+*.obj
+*.exe
+*.dll
+*.rar
+*.vcxproj
+*.filters
+*.user
+*.sln
