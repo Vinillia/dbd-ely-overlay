@@ -48,7 +48,6 @@ namespace overlay
 
             bool hovered = false;
 
-
             ImVec2 get_size() const
             {
                 return ImVec2(128.0f, 128.0f);
@@ -87,6 +86,16 @@ namespace overlay
         void set_edit_mode(bool edit)
         {
             is_in_edit_mode = edit;
+        }
+
+        void set_group(status_group group)
+        {
+            current_group_ = group;
+        }
+
+        status_group get_group() const
+        {
+            return current_group_;
         }
 
         void start()
@@ -191,6 +200,9 @@ namespace overlay
                 if (!obj.visible || !obj.status_)
                     continue;
 
+                if (obj.status_->get_group() != current_group_)
+                    continue;
+
                 ImVec2 min = *obj.position;
                 ImVec2 max = *obj.position + obj.get_size() * size_mul;
 
@@ -233,6 +245,8 @@ namespace overlay
 
         int active_index_ = -1;
         ImVec2 drag_offset_ = ImVec2(0.0f, 0.0f);
+
+        status_group current_group_ = status_group::killer;
 
     public:
         app::config::variable_float size_mul = 1.0f;

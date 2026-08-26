@@ -6,7 +6,8 @@
 
 using namespace overlay;
 
-bind_manager overlay::bind_manager_;
+bind_manager overlay::bind_manager_killer;
+bind_manager overlay::bind_manager_survivor;
 
 void bind_manager::render_binds()
 {
@@ -111,35 +112,25 @@ void bind_manager::set_key_code_from_hash(key_bind* bind)
 	}
 }
 
-key_bind::key_bind()
-{
-	bind_manager_.add_bind(this);
-}
-
-key_bind::key_bind(const std::string& name, int32_t key, type_action action)
+key_bind::key_bind(const std::string& name, int32_t key, status_group group, type_action action)
 {
 	_name = name;
 	set_key(key, true);
 	set_action(action);
 
-	bind_manager_.add_bind(this);
-}
-
-key_bind::key_bind(const std::string& name, int32_t key)
-{
-	_name = name;
-	set_key(key, true);
-
-	bind_manager_.add_bind(this);
-}
-
-key_bind::key_bind(const std::string& name)
-{
-	_name = name;
-	set_key(buttons::keyboard::k_unkown, true);
-	set_action(nullptr);
-
-	bind_manager_.add_bind(this);
+	if (group == status_group::killer)
+	{
+		bind_manager_killer.add_bind(this);
+	}
+	else if (group == status_group::survivor)
+	{
+		bind_manager_survivor.add_bind(this);
+	}
+	else
+	{
+		bind_manager_survivor.add_bind(this);
+		bind_manager_killer.add_bind(this);
+	}
 }
 
 bool overlay::key_bind::is_key_pressed() const

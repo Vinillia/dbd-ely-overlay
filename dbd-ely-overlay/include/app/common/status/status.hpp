@@ -15,12 +15,19 @@
 
 namespace overlay
 {
+    enum class status_group
+    {
+        shared,
+        killer,
+        survivor
+    };
+
 	class status
 	{
 	public:
-		status(std::string name, const std::filesystem::path& file, float duration) : duration_(duration), name_(name)
+		status(std::string name, const std::filesystem::path& file, float duration, status_group group) : duration_(duration), name_(name), group_(group)
 		{
-            key_ = std::make_unique<key_bind>(name, buttons::keyboard::k_unkown, [this]()
+            key_ = std::make_unique<key_bind>(name, buttons::keyboard::k_unkown, group_, [this]()
                 {
                     start();
                 });
@@ -75,6 +82,11 @@ namespace overlay
 		const renderer::image* get_image() const
 		{
 			return image_.get();
+		}
+		
+        status_group get_group() const
+		{
+			return group_;
 		}
 
         ImColor get_status_bar_color() const;
@@ -224,5 +236,6 @@ namespace overlay
 		std::unique_ptr<renderer::image> image_;
 		timer::countdown timer;
 		float duration_ = 0.0f;
-	};
+        status_group group_;
+    };
 }

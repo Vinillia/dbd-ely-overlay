@@ -13,6 +13,7 @@
 namespace overlay
 {
 	class key_bind;
+	enum class status_group;
 
 	class bind_manager
 	{
@@ -40,10 +41,8 @@ namespace overlay
 		friend class bind_manager;
 
 	public:
-		key_bind();
-		key_bind(const std::string& name, int32_t key, type_action action);
-		key_bind(const std::string& name, int32_t key);
-		key_bind(const std::string& name);
+		// key_bind();
+		key_bind(const std::string& name, int32_t key, status_group group, type_action action);
 
 		std::string_view get_action_name() const { return _name; }
 
@@ -76,5 +75,6 @@ namespace overlay
 		std::string _config_key;
 	};
 
-	extern bind_manager bind_manager_;
+	extern bind_manager bind_manager_killer;
+	extern bind_manager bind_manager_survivor;
 }

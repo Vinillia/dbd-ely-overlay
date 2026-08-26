@@ -135,9 +135,9 @@ namespace overlay::app
 
 			status_manager_ = std::make_unique<overlay::status_manager>();
 
-			auto create_status = [this](std::string_view name, std::string_view icon, float duration)
+			auto create_status = [this](std::string_view name, std::string_view icon, float duration, status_group group)
 				{
-					auto status = std::make_unique<overlay::status>(std::string(name), icon, duration);
+					auto status = std::make_unique<overlay::status>(std::string(name), icon, duration, group);
 
 					if (status)
 					{
@@ -148,11 +148,14 @@ namespace overlay::app
 				};
 
 
-			endurance_ = create_status("endurance", "icons/endurance.png", 15.0f);
-			desive_strike_ = create_status("desive-strike", "icons/ds.png", 60.0f);
-			wglf_ = create_status("wglf", "icons/wglf.png", 10.0f);
+			endurance_ = create_status("endurance", "icons/killer/endurance.png", 10.0f, status_group::killer);
+			desive_strike_ = create_status("decisive-strike", "icons/killer/ds.png", 60.0f, status_group::killer);
+			wglf_ = create_status("wglf", "icons/killer/wglf.png", 10.0f, status_group::killer);
 
-			reset_everything_ = std::make_unique<key_bind>("reset", buttons::keyboard::k_unkown, [this]()
+			skeletons_ = create_status("lich-skeletons", "icons/survivor/skeletons.png", 30.0f, status_group::survivor);
+			bamboozle_ = create_status("bamboozle", "icons/survivor/bamboozle.png", 16.0f, status_group::survivor);
+
+			reset_everything = std::make_unique<key_bind>("reset", buttons::keyboard::k_unkown, status_group::shared, [this]()
 				{
 					status_manager_->reset();
 				});
@@ -233,9 +236,26 @@ namespace overlay::app
 			ImGui::Checkbox("Show remaining time", reinterpret_cast<bool*>(&settings_.draw_remaining_time.value));
 
 			ImGui::SeparatorText("Key Binds");
-
-			bind_manager_.render_binds();
 			
+			if (ImGui::BeginTabBar("##MainTabBar"))
+			{
+				if (ImGui::BeginTabItem("Killer"))
+				{
+					status_manager_->set_group(status_group::killer);
+					bind_manager_killer.render_binds();
+					ImGui::EndTabItem();
+				}
+
+				if (ImGui::BeginTabItem("Survivor"))
+				{
+					status_manager_->set_group(status_group::survivor);
+					bind_manager_survivor.render_binds();
+					ImGui::EndTabItem();
+				}
+
+				ImGui::EndTabBar();
+			}
+
 			ImGui::End();
 		}
 
@@ -270,9 +290,9 @@ namespace overlay::app
 			{
 				auto set_active_window = [](HWND window)
 					{
-						SetForegroundWindow(window);
-						SetActiveWindow(window);
-						SetFocus(window);
+						// SetForegroundWindow(window);
+						// SetActiveWindow(window);
+						// SetFocus(window);
 					};
 
 				if (!is_in_edit_mode)
@@ -295,7 +315,15 @@ namespace overlay::app
 				status_manager_->set_edit_mode(is_in_edit_mode);
 			}
 			
-			bind_manager_.update();
+			if (status_manager_->get_group() == status_group::killer)
+			{
+				bind_manager_killer.update();
+			}
+			else
+			{
+				bind_manager_survivor.update();
+			}
+			
 
 			//if (input_->is_global_key_pressed(settings_.start_button))
 			//{
@@ -369,7 +397,7 @@ namespace overlay::app
 		}
 
 	private:
-		std::unique_ptr<key_bind> reset_everything_;
+		std::unique_ptr<key_bind> reset_everything;
 		math::vector2d source_window_size_ = {};
 
 		frame_limiter fps_limiter_;
@@ -382,6 +410,10 @@ namespace overlay::app
 		std::unique_ptr<overlay::status> endurance_;
 		std::unique_ptr<overlay::status> desive_strike_;
 		std::unique_ptr<overlay::status> wglf_;
+		
+		std::unique_ptr<overlay::status> skeletons_;
+		std::unique_ptr<overlay::status> bamboozle_;
+
 		std::unique_ptr<overlay::status_manager>  status_manager_;
 		std::unique_ptr<overlay::app::input>  input_;
 
